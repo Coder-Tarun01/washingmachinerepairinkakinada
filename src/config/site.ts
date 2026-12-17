@@ -25,6 +25,17 @@ export const SITE_CONFIG = {
   creditLabel: "taruninti.in",
 } as const;
 
+export const SISTER_WEBSITES = [
+  {
+    label: "Fridge Repair in Kakinada",
+    href: "https://fridgerepairinkakinada.taruninti.in/",
+  },
+  {
+    label: "AC Repair in Kakinada",
+    href: "https://acrepairkakinada.taruninti.in/",
+  },
+] as const;
+
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

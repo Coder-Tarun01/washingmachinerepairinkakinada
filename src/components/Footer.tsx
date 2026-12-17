@@ -1,8 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, MapPin, Phone } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Phone } from "lucide-react";
 import { SERVICE_COVERAGE_LABEL } from "@/data/kakinada";
-import { SITE_CONFIG, buildServiceBookingMessage, buildWhatsAppUrl } from "@/config/site";
+import {
+  SITE_CONFIG,
+  SISTER_WEBSITES,
+  buildServiceBookingMessage,
+  buildWhatsAppUrl,
+} from "@/config/site";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 const SERVICE_LINKS = [
@@ -120,6 +125,27 @@ export function Footer() {
             <p className="mt-3 text-xs font-semibold text-sky-300">
               60-Min Doorstep Arrival • 7 Days a Week
             </p>
+
+            <div className="mt-6 border-t border-slate-800 pt-5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                Other Appliance Services in Kakinada
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm">
+                {SISTER_WEBSITES.map((site) => (
+                  <li key={site.href}>
+                    <a
+                      href={site.href}
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-flex items-center gap-1.5 text-slate-300 transition-colors duration-300 hover:text-sky-300"
+                    >
+                      <span>{site.label}</span>
+                      <ExternalLink className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
