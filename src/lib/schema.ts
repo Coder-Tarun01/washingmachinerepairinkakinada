@@ -122,3 +122,42 @@ export function buildBreadcrumbSchema(items: { name: string; path: string }[]) {
     })),
   };
 }
+
+export function buildArticleSchema(post: {
+  slug: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  updatedAt?: string;
+  author: string;
+}) {
+  const url = `${SITE_CONFIG.domain}/blog/${post.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    datePublished: post.date,
+    dateModified: post.updatedAt || post.date,
+    author: {
+      "@type": "Organization",
+      name: post.author,
+      url: SITE_CONFIG.domain,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_CONFIG.brandName,
+      url: SITE_CONFIG.domain,
+      logo: {
+        "@type": "ImageObject",
+        url: SITE_CONFIG.logoUrl,
+      },
+    },
+    image: SITE_CONFIG.logoUrl,
+  };
+}

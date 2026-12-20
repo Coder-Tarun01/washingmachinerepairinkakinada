@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { label: "Semi-Auto", href: "/semi-automatic-washing-machine-repair-kakinada" },
   { label: "Washer Dryer", href: "/washer-dryer-combo-repair-kakinada" },
   { label: "Installation", href: "/washing-machine-installation-kakinada" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 

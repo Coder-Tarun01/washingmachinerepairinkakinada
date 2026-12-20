@@ -32,6 +32,10 @@ const SERVICE_LINKS = [
     href: "/washing-machine-installation-kakinada",
   },
   {
+    label: "Blog & Washer Care Guides",
+    href: "/blog",
+  },
+  {
     label: "Book Doorstep Washer Service / Contact",
     href: "/contact",
   },
