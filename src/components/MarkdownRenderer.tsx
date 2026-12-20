@@ -91,15 +91,49 @@ const MARKDOWN_COMPONENTS: Components = {
   td: ({ children }) => (
     <td className="border-b border-slate-100 px-4 py-3 text-slate-700">{children}</td>
   ),
-  img: ({ src, alt }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={typeof src === "string" ? src : undefined}
-      alt={alt || ""}
-      className="my-6 h-auto w-full rounded-xl border border-slate-200 shadow-xs"
-      loading="lazy"
-    />
-  ),
+  img: ({ src, alt }) => {
+    const rawSrc = typeof src === "string" ? src.trim() : "";
+    const safeSrc = /^(https?:\/\/|\/)/i.test(rawSrc) ? rawSrc : undefined;
+    const cleanPath = safeSrc ? safeSrc.split(/[?#]/)[0].toLowerCase() : "";
+    const isVideo = /\.(mp4|webm|mov)$/i.test(cleanPath);
+
+    if (isVideo && safeSrc) {
+      const mimeType = cleanPath.endsWith(".webm")
+        ? "video/webm"
+        : cleanPath.endsWith(".mov")
+          ? "video/quicktime"
+          : "video/mp4";
+      return (
+        <figure className="my-6">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={alt || "Embedded video"}
+            className="h-auto w-full rounded-xl border border-slate-200 bg-black shadow-xs"
+          >
+            <source src={safeSrc} type={mimeType} />
+            Your browser does not support the video tag.
+          </video>
+          {alt ? (
+            <figcaption className="mt-2 text-center text-xs text-slate-500">
+              {alt}
+            </figcaption>
+          ) : null}
+        </figure>
+      );
+    }
+
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={safeSrc}
+        alt={alt || ""}
+        className="my-6 h-auto w-full rounded-xl border border-slate-200 shadow-xs"
+        loading="lazy"
+      />
+    );
+  },
 };
 
 export function MarkdownRenderer({ content }: { content: string }) {

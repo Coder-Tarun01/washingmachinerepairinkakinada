@@ -1,15 +1,20 @@
 "use client";
 
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useEffect, useMemo, useRef, FormEvent, DragEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Eye,
+  EyeOff,
   FilePlus2,
   FileText,
+  Film,
   GitCommitHorizontal,
+  ImagePlus,
   Loader2,
   Lock,
   LogOut,
@@ -17,6 +22,7 @@ import {
   RefreshCw,
   Send,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import {
@@ -52,6 +58,27 @@ interface DeleteTarget {
   title?: string;
 }
 
+interface MediaFileItem {
+  filename: string;
+  path: string;
+  publicUrl: string;
+  mediaType: "image" | "video";
+  sizeBytes: number;
+  sha?: string;
+  htmlUrl?: string;
+  localPreviewUrl?: string;
+  commitUrl?: string;
+}
+
+const MAX_MEDIA_BYTES = 4 * 1024 * 1024;
+const ALLOWED_MEDIA_EXTENSIONS = /\.(jpe?g|png|webp|gif|mp4|webm|mov)$/i;
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 const DEFAULT_CATEGORIES = [
   "Repair Tips",
   "Maintenance",
@@ -62,6 +89,7 @@ const DEFAULT_CATEGORIES = [
 
 export function BlogAdminForm() {
   const [adminPassword, setAdminPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -89,8 +117,41 @@ export function BlogAdminForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<PublishSuccess | null>(null);
 
+  const [mediaFiles, setMediaFiles] = useState<MediaFileItem[]>([]);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [selectedMediaFile, setSelectedMediaFile] = useState<File | null>(null);
+  const [mediaAlt, setMediaAlt] = useState("");
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaSuccess, setMediaSuccess] = useState<MediaFileItem | null>(null);
+  const [isDraggingMedia, setIsDraggingMedia] = useState(false);
+  const [copiedMediaUrl, setCopiedMediaUrl] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const contentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const localObjectUrlsRef = useRef<string[]>([]);
+
   const readingTime = estimateReadingTime(content);
   const slugValid = slug.length === 0 || isValidSlug(slug);
+
+  useEffect(() => {
+    const urls = localObjectUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
+
+  const selectedPreviewUrl = useMemo(() => {
+    if (!selectedMediaFile) return null;
+    return URL.createObjectURL(selectedMediaFile);
+  }, [selectedMediaFile]);
+
+  useEffect(() => {
+    if (!selectedPreviewUrl) return;
+    return () => {
+      URL.revokeObjectURL(selectedPreviewUrl);
+    };
+  }, [selectedPreviewUrl]);
 
   useEffect(() => {
     if (!deleteTarget || deleting) return;
@@ -132,6 +193,38 @@ export function BlogAdminForm() {
     }
   }
 
+  async function fetchMediaList(password: string): Promise<void> {
+    setMediaLoading(true);
+    try {
+      const response = await fetch("/api/admin/media", {
+        method: "GET",
+        headers: {
+          "x-admin-password": password,
+        },
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const data = (await response.json()) as { files?: MediaFileItem[] };
+      if (Array.isArray(data.files)) {
+        setMediaFiles((prev) => {
+          const previewByUrl = new Map(
+            prev
+              .filter((item) => item.localPreviewUrl)
+              .map((item) => [item.publicUrl, item.localPreviewUrl])
+          );
+          return data.files!.map((file) => ({
+            ...file,
+            localPreviewUrl: previewByUrl.get(file.publicUrl),
+          }));
+        });
+      }
+    } catch {
+      // Non-blocking: editor remains usable even if media list refresh fails
+    } finally {
+      setMediaLoading(false);
+    }
+  }
+
   async function handleUnlock(e: FormEvent) {
     e.preventDefault();
     if (!adminPassword.trim()) {
@@ -140,21 +233,177 @@ export function BlogAdminForm() {
     }
     setAuthLoading(true);
     setAuthError(null);
-    const ok = await fetchPostList(adminPassword.trim());
+    const trimmedPassword = adminPassword.trim();
+    const ok = await fetchPostList(trimmedPassword);
     if (ok) {
       setIsUnlocked(true);
+      setShowPassword(false);
+      void fetchMediaList(trimmedPassword);
     }
     setAuthLoading(false);
   }
 
   function handleLock() {
+    localObjectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    localObjectUrlsRef.current = [];
     setIsUnlocked(false);
     setAdminPassword("");
+    setShowPassword(false);
     setPosts([]);
+    setMediaFiles([]);
+    setSelectedMediaFile(null);
+    setMediaAlt("");
+    setMediaError(null);
+    setMediaSuccess(null);
     setDeleteTarget(null);
     setAuthError(null);
     setError(null);
     setSuccess(null);
+  }
+
+  function insertMediaIntoContent(item: {
+    publicUrl: string;
+    mediaType: "image" | "video";
+    filename: string;
+    alt?: string;
+  }) {
+    const fallbackAlt = item.filename
+      .replace(/\.[^.]+$/, "")
+      .replace(/-[a-z0-9]+-[a-f0-9]{4}$/i, "")
+      .replace(/[-_]+/g, " ")
+      .trim();
+    const cleanAlt = (item.alt?.trim() || fallbackAlt || (item.mediaType === "video" ? "Video" : "Image")).replace(/[\[\]]/g, "");
+    const snippet = `![${cleanAlt}](${item.publicUrl})`;
+
+    const textarea = contentTextareaRef.current;
+    if (editorTab === "write" && textarea) {
+      const start = textarea.selectionStart ?? content.length;
+      const end = textarea.selectionEnd ?? content.length;
+      const prefix = start > 0 && !content.slice(0, start).endsWith("\n") ? "\n\n" : "";
+      const suffix = end < content.length && !content.slice(end).startsWith("\n") ? "\n\n" : "";
+      const nextValue = `${content.slice(0, start)}${prefix}${snippet}${suffix}${content.slice(end)}`;
+      setContent(nextValue);
+      requestAnimationFrame(() => {
+        textarea.focus();
+        const cursor = start + prefix.length + snippet.length;
+        textarea.setSelectionRange(cursor, cursor);
+      });
+    } else {
+      setContent((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${snippet}\n` : `${snippet}\n`));
+      setEditorTab("write");
+    }
+  }
+
+  function validateAndSelectMedia(file: File | null) {
+    setMediaError(null);
+    setMediaSuccess(null);
+    if (!file) {
+      setSelectedMediaFile(null);
+      return;
+    }
+    if (!ALLOWED_MEDIA_EXTENSIONS.test(file.name)) {
+      setMediaError(
+        "Unsupported file type. Upload JPG, PNG, WebP, GIF images or MP4, WebM, MOV videos."
+      );
+      return;
+    }
+    if (file.size === 0) {
+      setMediaError("The selected file is empty.");
+      return;
+    }
+    if (file.size > MAX_MEDIA_BYTES) {
+      setMediaError(
+        `File is ${formatBytes(file.size)}. Maximum upload size is 4 MB (Vercel serverless limit). Compress the file or link a hosted video.`
+      );
+      return;
+    }
+    setSelectedMediaFile(file);
+  }
+
+  function handleMediaDrop(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setIsDraggingMedia(false);
+    const droppedFile = e.dataTransfer.files?.[0] ?? null;
+    validateAndSelectMedia(droppedFile);
+  }
+
+  async function handleUploadMedia(autoInsert: boolean) {
+    if (!selectedMediaFile) {
+      setMediaError("Please choose an image or video file first.");
+      return;
+    }
+
+    setMediaUploading(true);
+    setMediaError(null);
+    setMediaSuccess(null);
+
+    const formData = new FormData();
+    formData.append("file", selectedMediaFile);
+
+    try {
+      const response = await fetch("/api/admin/media", {
+        method: "POST",
+        headers: {
+          "x-admin-password": adminPassword.trim(),
+        },
+        body: formData,
+      });
+
+      const data = (await response.json()) as MediaFileItem & {
+        error?: string;
+        commitUrl?: string;
+      };
+
+      if (!response.ok) {
+        setMediaError(data.error || "Failed to upload media to GitHub.");
+        return;
+      }
+
+      const localPreviewUrl = URL.createObjectURL(selectedMediaFile);
+      localObjectUrlsRef.current.push(localPreviewUrl);
+
+      const uploadedItem: MediaFileItem = {
+        ...data,
+        localPreviewUrl,
+      };
+
+      setMediaFiles((prev) => [
+        uploadedItem,
+        ...prev.filter((item) => item.publicUrl !== uploadedItem.publicUrl),
+      ]);
+      setMediaSuccess(uploadedItem);
+
+      if (autoInsert) {
+        insertMediaIntoContent({
+          publicUrl: uploadedItem.publicUrl,
+          mediaType: uploadedItem.mediaType,
+          filename: uploadedItem.filename,
+          alt: mediaAlt,
+        });
+      }
+
+      setSelectedMediaFile(null);
+      setMediaAlt("");
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch {
+      setMediaError("Network error while uploading media.");
+    } finally {
+      setMediaUploading(false);
+    }
+  }
+
+  async function handleCopyMediaUrl(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedMediaUrl(url);
+      setTimeout(() => {
+        setCopiedMediaUrl((prev) => (prev === url ? null : prev));
+      }, 2000);
+    } catch {
+      // Clipboard may be unavailable in insecure contexts
+    }
   }
 
   function resetForm() {
@@ -374,16 +623,32 @@ export function BlogAdminForm() {
             >
               Admin Password
             </label>
-            <input
-              id="admin-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={adminPassword}
-              onChange={(e) => setAdminPassword(e.target.value)}
-              placeholder="Enter admin password"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-[#0F172A] shadow-xs outline-none transition focus:border-[#0284C7] focus:ring-2 focus:ring-sky-200"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-4 pr-11 text-sm text-[#0F172A] shadow-xs outline-none transition focus:border-[#0284C7] focus:ring-2 focus:ring-sky-200"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                title={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-slate-500 transition hover:text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-sky-200"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           {authError ? (
@@ -786,6 +1051,295 @@ export function BlogAdminForm() {
             </div>
 
             <div className="sm:col-span-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                      <ImagePlus className="h-4 w-4 text-[#0369A1]" aria-hidden="true" />
+                      <span>Media Upload (Images &amp; Videos)</span>
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Commits files to{" "}
+                      <code className="rounded bg-white px-1 py-0.5 font-mono ring-1 ring-slate-200">
+                        public/uploads/blog/
+                      </code>{" "}
+                      (JPG, PNG, WebP, GIF, MP4, WebM, MOV • max 4 MB).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void fetchMediaList(adminPassword.trim())}
+                    disabled={mediaLoading}
+                    title="Refresh uploaded media"
+                    aria-label="Refresh uploaded media"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-[#0F172A] disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${mediaLoading ? "animate-spin" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDraggingMedia(true);
+                  }}
+                  onDragLeave={() => setIsDraggingMedia(false)}
+                  onDrop={handleMediaDrop}
+                  className={`mt-3 rounded-xl border-2 border-dashed p-4 text-center transition ${
+                    isDraggingMedia
+                      ? "border-[#0284C7] bg-sky-50"
+                      : "border-slate-300 bg-white hover:border-sky-400"
+                  }`}
+                >
+                  <input
+                    ref={fileInputRef}
+                    id="post-media-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                    onChange={(e) => validateAndSelectMedia(e.target.files?.[0] ?? null)}
+                    className="sr-only"
+                  />
+
+                  {selectedMediaFile ? (
+                    <div className="flex flex-col items-center gap-4 text-left sm:flex-row sm:items-start">
+                      <div className="w-full max-w-[180px] shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                        {selectedPreviewUrl && selectedMediaFile.type.startsWith("video/") ? (
+                          <video
+                            src={selectedPreviewUrl}
+                            controls
+                            muted
+                            playsInline
+                            className="h-28 w-full bg-black object-cover"
+                          />
+                        ) : selectedPreviewUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={selectedPreviewUrl}
+                            alt="Selected upload preview"
+                            className="h-28 w-full object-cover"
+                          />
+                        ) : null}
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div>
+                          <p className="truncate text-sm font-bold text-[#0F172A]">
+                            {selectedMediaFile.name}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {formatBytes(selectedMediaFile.size)} •{" "}
+                            {selectedMediaFile.type.startsWith("video/") ? "Video" : "Image"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="post-media-alt"
+                            className="block text-xs font-semibold text-slate-700"
+                          >
+                            Alt Text / Caption <span className="font-normal text-slate-400">(optional)</span>
+                          </label>
+                          <input
+                            id="post-media-alt"
+                            type="text"
+                            maxLength={140}
+                            value={mediaAlt}
+                            onChange={(e) => setMediaAlt(e.target.value)}
+                            placeholder="e.g., Front load drum cleaning before and after"
+                            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-[#0F172A] outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-sky-200"
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void handleUploadMedia(true)}
+                            disabled={mediaUploading || submitting || deleting}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0369A1] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#075985] disabled:opacity-60"
+                          >
+                            {mediaUploading ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            <span>Upload &amp; Insert</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleUploadMedia(false)}
+                            disabled={mediaUploading || submitting || deleting}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                          >
+                            <span>Upload Only</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedMediaFile(null);
+                              setMediaAlt("");
+                              setMediaError(null);
+                              if (fileInputRef.current) fileInputRef.current.value = "";
+                            }}
+                            disabled={mediaUploading}
+                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="post-media-upload"
+                      className="flex cursor-pointer flex-col items-center gap-1.5 py-2"
+                    >
+                      <div className="flex items-center gap-2 text-[#0369A1]">
+                        <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                        <Film className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <span className="text-sm font-semibold text-[#0F172A]">
+                        Click to choose an image or video, or drag &amp; drop here
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        Images (JPG, PNG, WebP, GIF) or Videos (MP4, WebM, MOV) up to 4 MB
+                      </span>
+                    </label>
+                  )}
+                </div>
+
+                {mediaError ? (
+                  <div
+                    role="alert"
+                    className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+                  >
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{mediaError}</span>
+                  </div>
+                ) : null}
+
+                {mediaSuccess ? (
+                  <div
+                    role="status"
+                    className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900"
+                  >
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                      Uploaded{" "}
+                      <code className="rounded bg-emerald-100 px-1 py-0.5 font-mono">
+                        {mediaSuccess.publicUrl}
+                      </code>
+                    </span>
+                    <span className="text-[11px] text-emerald-800">
+                      Available on the live site after Vercel rebuilds.
+                      {mediaSuccess.commitUrl ? (
+                        <>
+                          {" "}
+                          <a
+                            href={mediaSuccess.commitUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold underline"
+                          >
+                            View commit
+                          </a>
+                        </>
+                      ) : null}
+                    </span>
+                  </div>
+                ) : null}
+
+                {mediaFiles.length > 0 ? (
+                  <div className="mt-4 border-t border-slate-200 pt-3">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Uploaded Media ({mediaFiles.length})
+                    </p>
+                    <div className="grid max-h-48 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                      {mediaFiles.map((item) => {
+                        const previewSrc = item.localPreviewUrl || item.publicUrl;
+                        const isCopied = copiedMediaUrl === item.publicUrl;
+                        return (
+                          <div
+                            key={item.publicUrl}
+                            className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white p-2"
+                          >
+                            <div className="h-11 w-14 shrink-0 overflow-hidden rounded bg-slate-100">
+                              {item.mediaType === "video" ? (
+                                item.localPreviewUrl ? (
+                                  <video
+                                    src={previewSrc}
+                                    muted
+                                    playsInline
+                                    className="h-full w-full bg-black object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center bg-slate-800 text-white">
+                                    <Film className="h-4 w-4" aria-hidden="true" />
+                                  </div>
+                                )
+                              ) : (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={previewSrc}
+                                  alt={item.filename}
+                                  className="h-full w-full object-cover"
+                                  loading="lazy"
+                                />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className="truncate text-xs font-semibold text-[#0F172A]"
+                                title={item.filename}
+                              >
+                                {item.filename}
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                {item.mediaType === "video" ? "Video" : "Image"} •{" "}
+                                {formatBytes(item.sizeBytes)}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  insertMediaIntoContent({
+                                    publicUrl: item.publicUrl,
+                                    mediaType: item.mediaType,
+                                    filename: item.filename,
+                                  })
+                                }
+                                title="Insert into Markdown content"
+                                className="rounded-md bg-sky-50 px-2 py-1 text-[11px] font-bold text-[#0369A1] transition hover:bg-sky-100"
+                              >
+                                Insert
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyMediaUrl(item.publicUrl)}
+                                title="Copy URL path"
+                                aria-label={`Copy path for ${item.filename}`}
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-[#0F172A]"
+                              >
+                                {isCopied ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="sm:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor="post-content"
@@ -828,6 +1382,7 @@ export function BlogAdminForm() {
 
               {editorTab === "write" ? (
                 <textarea
+                  ref={contentTextareaRef}
                   id="post-content"
                   required
                   rows={16}

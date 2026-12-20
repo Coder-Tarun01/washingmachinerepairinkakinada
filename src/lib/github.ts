@@ -8,6 +8,7 @@ export interface GitHubConfig {
   repo: string;
   branch: string;
   contentPath: string;
+  mediaPath: string;
 }
 
 export class GitHubApiError extends Error {
@@ -25,6 +26,10 @@ export function getGitHubConfig(): GitHubConfig {
   const repo = process.env.GITHUB_REPO?.trim();
   const branch = process.env.GITHUB_BRANCH?.trim() || "main";
   const contentPath = (process.env.GITHUB_CONTENT_PATH?.trim() || "content/blog").replace(
+    /^\/+|\/+$/g,
+    ""
+  );
+  const mediaPath = (process.env.GITHUB_MEDIA_PATH?.trim() || "public/uploads/blog").replace(
     /^\/+|\/+$/g,
     ""
   );
@@ -47,6 +52,7 @@ export function getGitHubConfig(): GitHubConfig {
     repo: repo!,
     branch,
     contentPath,
+    mediaPath,
   };
 }
 
@@ -396,6 +402,148 @@ export async function deleteRepoBlogFile(params: {
     action: "deleted",
     slug: params.slug,
     path: filePath,
+    commitSha: result.commit.sha,
+    commitUrl: result.commit.html_url,
+    branch: config.branch,
+  };
+}
+
+const ALLOWED_MEDIA_EXTENSIONS = /\.(jpe?g|png|webp|gif|mp4|webm|mov)$/i;
+const VIDEO_EXTENSIONS = /\.(mp4|webm|mov)$/i;
+const SAFE_MEDIA_FILENAME = /^[a-z0-9][a-z0-9._-]*\.(jpe?g|png|webp|gif|mp4|webm|mov)$/i;
+
+export interface RepoMediaFileItem {
+  filename: string;
+  path: string;
+  publicUrl: string;
+  mediaType: "image" | "video";
+  sizeBytes: number;
+  sha: string;
+  htmlUrl: string;
+}
+
+function toPublicMediaUrl(repoPath: string): string {
+  const normalized = repoPath.replace(/^\/+/, "");
+  if (normalized.startsWith("public/")) {
+    return `/${normalized.slice("public/".length)}`;
+  }
+  return `/${normalized}`;
+}
+
+export async function listRepoMediaFiles(): Promise<RepoMediaFileItem[]> {
+  const config = getGitHubConfig();
+  const url = buildContentsUrl(config, config.mediaPath, true);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: buildGitHubHeaders(config.token),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return [];
+  }
+
+  if (!response.ok) {
+    const msg = await parseGitHubErrorMessage(response);
+    throw new GitHubApiError(mapGitHubStatusMessage(response.status, msg), response.status);
+  }
+
+  const items = (await response.json()) as unknown;
+  if (!Array.isArray(items)) {
+    return [];
+  }
+
+  return items
+    .filter(
+      (
+        item
+      ): item is {
+        type: string;
+        name: string;
+        path: string;
+        size: number;
+        sha: string;
+        html_url: string;
+      } =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        (item as { type?: unknown }).type === "file" &&
+        typeof (item as { name?: unknown }).name === "string" &&
+        ALLOWED_MEDIA_EXTENSIONS.test((item as { name: string }).name)
+    )
+    .map((item) => ({
+      filename: item.name,
+      path: item.path,
+      publicUrl: toPublicMediaUrl(item.path),
+      mediaType: VIDEO_EXTENSIONS.test(item.name) ? ("video" as const) : ("image" as const),
+      sizeBytes: typeof item.size === "number" ? item.size : 0,
+      sha: item.sha,
+      htmlUrl: item.html_url,
+    }))
+    .reverse();
+}
+
+export interface UploadRepoMediaFileResult {
+  action: "created";
+  filename: string;
+  path: string;
+  publicUrl: string;
+  mediaType: "image" | "video";
+  sizeBytes: number;
+  sha: string;
+  htmlUrl: string;
+  commitSha: string;
+  commitUrl: string;
+  branch: string;
+}
+
+export async function uploadRepoMediaFile(params: {
+  filename: string;
+  buffer: Buffer;
+  commitMessage: string;
+}): Promise<UploadRepoMediaFileResult> {
+  if (!SAFE_MEDIA_FILENAME.test(params.filename)) {
+    throw new GitHubApiError("Invalid or unsupported media filename.", 400);
+  }
+
+  const config = getGitHubConfig();
+  const filePath = `${config.mediaPath}/${params.filename}`;
+  const encodedContent = params.buffer.toString("base64");
+
+  const putResponse = await fetch(buildContentsUrl(config, filePath, false), {
+    method: "PUT",
+    headers: {
+      ...buildGitHubHeaders(config.token),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message: params.commitMessage,
+      content: encodedContent,
+      branch: config.branch,
+    }),
+    cache: "no-store",
+  });
+
+  if (!putResponse.ok) {
+    const msg = await parseGitHubErrorMessage(putResponse);
+    throw new GitHubApiError(mapGitHubStatusMessage(putResponse.status, msg), putResponse.status);
+  }
+
+  const result = (await putResponse.json()) as {
+    content: { path: string; sha: string; html_url: string; size?: number };
+    commit: { sha: string; html_url: string };
+  };
+
+  return {
+    action: "created",
+    filename: params.filename,
+    path: result.content.path,
+    publicUrl: toPublicMediaUrl(result.content.path),
+    mediaType: VIDEO_EXTENSIONS.test(params.filename) ? "video" : "image",
+    sizeBytes: result.content.size ?? params.buffer.byteLength,
+    sha: result.content.sha,
+    htmlUrl: result.content.html_url,
     commitSha: result.commit.sha,
     commitUrl: result.commit.html_url,
     branch: config.branch,
