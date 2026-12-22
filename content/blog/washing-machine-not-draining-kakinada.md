@@ -1,11 +1,12 @@
 ---
 title: Washing Machine Not Draining in Kakinada? 5 Causes and Safe Checks
-date: '2026-12-22'
+date: '2026-12-23'
 author: Kakinada Washing Machine Care
 category: Repair Tips
 excerpt: >-
   Washing machine not draining in Kakinada? Learn five likely causes, OE/5E/5C
   error meanings, safe checks, and when to book a doorstep washer repair.
+updatedAt: '2026-12-22'
 ---
 Does your washing machine finish a cycle with water still inside the drum? Clothes may be unusually wet, the spin cycle may not start, or an error code may appear on the display. For households in Kakinada, a drainage fault is especially inconvenient when laundry needs to dry in humid weather.
 
