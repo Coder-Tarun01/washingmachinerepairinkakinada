@@ -43,6 +43,7 @@ interface RepoFileItem {
 interface PublishSuccess {
   action: "created" | "updated" | "deleted";
   slug: string;
+  renamedFrom?: string;
   path: string;
   sha?: string;
   htmlUrl?: string;
@@ -129,10 +130,15 @@ export function BlogAdminForm() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const contentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorFormRef = useRef<HTMLFormElement | null>(null);
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
   const localObjectUrlsRef = useRef<string[]>([]);
 
   const readingTime = estimateReadingTime(content);
   const slugValid = slug.length === 0 || isValidSlug(slug);
+  const isRenamingSlug = Boolean(
+    editingSlug && slug.trim().toLowerCase() && slug.trim().toLowerCase() !== editingSlug
+  );
 
   useEffect(() => {
     const urls = localObjectUrlsRef.current;
@@ -467,6 +473,10 @@ export function BlogAdminForm() {
       setEditingSha(data.post.sha);
       setEditingSlug(data.post.slug);
       setEditorTab("write");
+      requestAnimationFrame(() => {
+        editorFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        titleInputRef.current?.focus();
+      });
     } catch {
       setError("Network error while loading the post.");
     } finally {
@@ -521,12 +531,14 @@ export function BlogAdminForm() {
         body: JSON.stringify({
           title: trimmedTitle,
           slug: trimmedSlug,
+          previousSlug: editingSlug ?? undefined,
+          previousSha: editingSha ?? undefined,
           content: trimmedContent,
           excerpt: excerpt.trim(),
           category: category.trim(),
           author: author.trim(),
           date: date.trim(),
-          sha: editingSha ?? undefined,
+          sha: editingSlug && editingSlug !== trimmedSlug ? undefined : (editingSha ?? undefined),
           commitMessage: commitMessage.trim() || undefined,
           isExisting: Boolean(editingSha),
         }),
@@ -737,12 +749,15 @@ export function BlogAdminForm() {
               </p>
             ) : (
               posts.map((post) => {
-                const isSelected = Boolean(editingSha && editingSha === post.sha);
+                const isSelected = Boolean(
+                  (editingSlug && editingSlug === post.slug) ||
+                    (editingSha && editingSha === post.sha)
+                );
                 const isLoading = loadingSlug === post.slug;
                 return (
                   <div
                     key={post.path}
-                    className={`flex items-center gap-1 rounded-xl transition ${
+                    className={`flex items-center gap-0.5 rounded-xl transition ${
                       isSelected
                         ? "bg-[#0F172A] text-white"
                         : "bg-slate-50 text-slate-700 hover:bg-sky-50"
@@ -752,7 +767,7 @@ export function BlogAdminForm() {
                       type="button"
                       onClick={() => void handleLoadPost(post.slug)}
                       disabled={isLoading || deleting}
-                      className={`flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2.5 text-left text-xs font-semibold transition ${
+                      className={`flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold transition ${
                         isSelected ? "text-white" : "text-slate-700 hover:text-[#0369A1]"
                       }`}
                     >
@@ -762,6 +777,20 @@ export function BlogAdminForm() {
                         <FileText className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
                       )}
                       <span className="truncate">{post.slug}.md</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleLoadPost(post.slug)}
+                      disabled={isLoading || deleting || submitting}
+                      title={`Edit ${post.slug}.md`}
+                      aria-label={`Edit ${post.slug}.md`}
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition disabled:opacity-50 ${
+                        isSelected
+                          ? "text-sky-300 hover:bg-white/10 hover:text-white"
+                          : "text-slate-400 hover:bg-sky-100 hover:text-[#0369A1]"
+                      }`}
+                    >
+                      <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -794,8 +823,9 @@ export function BlogAdminForm() {
 
       <div className="lg:col-span-8 xl:col-span-9">
         <form
+          ref={editorFormRef}
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+          className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
@@ -803,16 +833,38 @@ export function BlogAdminForm() {
                 {editingSha ? "Edit Existing Post" : "Create New Blog Post"}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Publishes directly to GitHub via server-side{" "}
-                <code className="rounded bg-slate-100 px-1 py-0.5 font-mono">
-                  PUT /repos/&#123;owner&#125;/&#123;repo&#125;/contents/&#123;path&#125;
-                </code>
+                {editingSlug ? (
+                  <>
+                    Editing{" "}
+                    <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[#0F172A]">
+                      content/blog/{editingSlug}.md
+                    </code>{" "}
+                    — update fields below and save to commit to GitHub.
+                  </>
+                ) : (
+                  <>
+                    Publishes directly to GitHub via server-side{" "}
+                    <code className="rounded bg-slate-100 px-1 py-0.5 font-mono">
+                      PUT /repos/&#123;owner&#125;/&#123;repo&#125;/contents/&#123;path&#125;
+                    </code>
+                  </>
+                )}
               </p>
             </div>
             {editingSha ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
-                Editing SHA: {editingSha.slice(0, 7)}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
+                  Editing SHA: {editingSha.slice(0, 7)}
+                </span>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  disabled={submitting || deleting}
+                  className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel Edit
+                </button>
+              </div>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
                 New File
@@ -856,6 +908,16 @@ export function BlogAdminForm() {
                     <code className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-xs">
                       {success.branch}
                     </code>
+                    {success.renamedFrom ? (
+                      <>
+                        {" "}
+                        (renamed from{" "}
+                        <code className="rounded bg-emerald-100 px-1 py-0.5 font-mono text-xs">
+                          {success.renamedFrom}.md
+                        </code>
+                        )
+                      </>
+                    ) : null}
                     .
                   </p>
                   <p className="mt-1 text-xs text-emerald-800">
@@ -916,6 +978,7 @@ export function BlogAdminForm() {
                 Title <span className="text-red-600">*</span>
               </label>
               <input
+                ref={titleInputRef}
                 id="post-title"
                 type="text"
                 required
@@ -956,6 +1019,10 @@ export function BlogAdminForm() {
                 {!slugValid ? (
                   <span className="ml-2 font-semibold text-red-600">
                     Use lowercase letters, numbers, and single hyphens only.
+                  </span>
+                ) : isRenamingSlug ? (
+                  <span className="ml-2 font-semibold text-amber-700">
+                    Will rename from {editingSlug}.md and remove the old file on save.
                   </span>
                 ) : null}
               </p>

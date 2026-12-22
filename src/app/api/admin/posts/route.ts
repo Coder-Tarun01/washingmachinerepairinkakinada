@@ -3,6 +3,8 @@ import { serializeMarkdownPost } from "@/lib/blog-markdown";
 import { getTodayIsoDate, isValidSlug } from "@/lib/blog-utils";
 import {
   GitHubApiError,
+  deleteRepoBlogFile,
+  getRepoBlogFile,
   listRepoBlogFiles,
   upsertRepoBlogFile,
   verifyAdminAuth,
@@ -13,6 +15,8 @@ export const dynamic = "force-dynamic";
 interface PublishBlogPayload {
   title?: unknown;
   slug?: unknown;
+  previousSlug?: unknown;
+  previousSha?: unknown;
   content?: unknown;
   excerpt?: unknown;
   date?: unknown;
@@ -60,6 +64,12 @@ export async function PUT(request: Request) {
 
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const slug = typeof body.slug === "string" ? body.slug.trim().toLowerCase() : "";
+  const previousSlug =
+    typeof body.previousSlug === "string"
+      ? body.previousSlug.trim().toLowerCase()
+      : "";
+  const previousSha =
+    typeof body.previousSha === "string" ? body.previousSha.trim() : undefined;
   const content = typeof body.content === "string" ? body.content.trim() : "";
   const excerpt = typeof body.excerpt === "string" ? body.excerpt.trim() : "";
   const author = typeof body.author === "string" ? body.author.trim() : "";
@@ -68,7 +78,8 @@ export async function PUT(request: Request) {
   const sha = typeof body.sha === "string" ? body.sha.trim() : undefined;
   const customCommitMessage =
     typeof body.commitMessage === "string" ? body.commitMessage.trim() : "";
-  const isExisting = Boolean(body.isExisting || sha);
+  const isRenaming = Boolean(previousSlug && previousSlug !== slug);
+  const isExisting = Boolean(body.isExisting || sha || isRenaming);
 
   if (!title) {
     return NextResponse.json({ error: "Title is required." }, { status: 400 });
@@ -85,6 +96,12 @@ export async function PUT(request: Request) {
         error:
           "Slug must contain only lowercase letters, numbers, and single hyphens (max 100 chars).",
       },
+      { status: 400 }
+    );
+  }
+  if (isRenaming && !isValidSlug(previousSlug)) {
+    return NextResponse.json(
+      { error: "Invalid original blog slug for rename." },
       { status: 400 }
     );
   }
@@ -118,9 +135,57 @@ export async function PUT(request: Request) {
 
   const commitMessage =
     customCommitMessage ||
-    `${isExisting ? "chore(blog): update" : "feat(blog): publish"} "${title}" (${slug}.md)`;
+    (isRenaming
+      ? `chore(blog): rename ${previousSlug}.md to ${slug}.md and update "${title}"`
+      : `${isExisting ? "chore(blog): update" : "feat(blog): publish"} "${title}" (${slug}.md)`);
 
   try {
+    if (isRenaming) {
+      const targetExists = await getRepoBlogFile(slug);
+      if (targetExists) {
+        return NextResponse.json(
+          {
+            error: `A blog post with slug "${slug}" already exists. Choose a different slug before renaming.`,
+          },
+          { status: 409 }
+        );
+      }
+
+      const created = await upsertRepoBlogFile({
+        slug,
+        markdown,
+        commitMessage,
+      });
+
+      try {
+        await deleteRepoBlogFile({
+          slug: previousSlug,
+          sha: previousSha || sha,
+          commitMessage: `chore(blog): remove old file ${previousSlug}.md after rename to ${slug}.md`,
+        });
+      } catch (deleteError) {
+        const reason =
+          deleteError instanceof GitHubApiError
+            ? deleteError.message
+            : "Unknown error while deleting old file.";
+        return NextResponse.json(
+          {
+            error: `Renamed post was saved as ${created.path}, but deleting the old file ${previousSlug}.md failed: ${reason}. Please delete ${previousSlug}.md manually from the sidebar.`,
+          },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          ...created,
+          action: "updated" as const,
+          renamedFrom: previousSlug,
+        },
+        { status: 200 }
+      );
+    }
+
     const result = await upsertRepoBlogFile({
       slug,
       markdown,
