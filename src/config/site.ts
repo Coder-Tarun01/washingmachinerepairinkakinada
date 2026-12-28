@@ -32,7 +32,7 @@ export const SISTER_WEBSITES = [
   },
   {
     label: "AC Repair in Kakinada",
-    href: "https://acrepairkakinada.taruninti.in/",
+    href: "https://acrepairinkakinada.taruninti.in/",
   },
 ] as const;
 
