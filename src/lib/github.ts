@@ -1,4 +1,9 @@
 import crypto from "crypto";
+import {
+  BACKLINKS_REPO_PATH,
+  type BacklinkItem,
+  validateBacklinks,
+} from "@/lib/backlinks";
 import { parseMarkdownPost, type BlogPost } from "@/lib/blog-markdown";
 import { isValidSlug } from "@/lib/blog-utils";
 
@@ -542,6 +547,157 @@ export async function uploadRepoMediaFile(params: {
     publicUrl: toPublicMediaUrl(result.content.path),
     mediaType: VIDEO_EXTENSIONS.test(params.filename) ? "video" : "image",
     sizeBytes: result.content.size ?? params.buffer.byteLength,
+    sha: result.content.sha,
+    htmlUrl: result.content.html_url,
+    commitSha: result.commit.sha,
+    commitUrl: result.commit.html_url,
+    branch: config.branch,
+  };
+}
+
+export interface RepoBacklinksDetail {
+  backlinks: BacklinkItem[];
+  path: string;
+  sha: string | null;
+  htmlUrl: string | null;
+}
+
+export async function getRepoBacklinks(): Promise<RepoBacklinksDetail> {
+  const config = getGitHubConfig();
+  const url = buildContentsUrl(config, BACKLINKS_REPO_PATH, true);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: buildGitHubHeaders(config.token),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return {
+      backlinks: [],
+      path: BACKLINKS_REPO_PATH,
+      sha: null,
+      htmlUrl: null,
+    };
+  }
+
+  if (!response.ok) {
+    const msg = await parseGitHubErrorMessage(response);
+    throw new GitHubApiError(mapGitHubStatusMessage(response.status, msg), response.status);
+  }
+
+  const data = (await response.json()) as {
+    content?: string;
+    encoding?: string;
+    sha: string;
+    path: string;
+    html_url: string;
+  };
+
+  if (!data.content || data.encoding !== "base64") {
+    throw new GitHubApiError("Unexpected file encoding returned by GitHub.", 502);
+  }
+
+  const rawJson = Buffer.from(data.content.replace(/\n/g, ""), "base64").toString("utf-8");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    throw new GitHubApiError(`${BACKLINKS_REPO_PATH} contains invalid JSON.`, 500);
+  }
+
+  const validated = validateBacklinks(parsed);
+  if (!validated.ok) {
+    throw new GitHubApiError(
+      `${BACKLINKS_REPO_PATH} is invalid: ${validated.error}`,
+      500
+    );
+  }
+
+  return {
+    backlinks: validated.backlinks,
+    path: data.path,
+    sha: data.sha,
+    htmlUrl: data.html_url,
+  };
+}
+
+export interface UpdateRepoBacklinksResult {
+  backlinks: BacklinkItem[];
+  path: string;
+  sha: string;
+  htmlUrl: string;
+  commitSha: string;
+  commitUrl: string;
+  branch: string;
+}
+
+export async function updateRepoBacklinks(params: {
+  backlinks: BacklinkItem[];
+  sha?: string | null;
+  commitMessage: string;
+}): Promise<UpdateRepoBacklinksResult> {
+  const validated = validateBacklinks(params.backlinks);
+  if (!validated.ok) {
+    throw new GitHubApiError(validated.error, 400);
+  }
+
+  const config = getGitHubConfig();
+  let existingSha = params.sha?.trim() || undefined;
+
+  if (!existingSha) {
+    const lookupRes = await fetch(buildContentsUrl(config, BACKLINKS_REPO_PATH, true), {
+      method: "GET",
+      headers: buildGitHubHeaders(config.token),
+      cache: "no-store",
+    });
+
+    if (lookupRes.ok) {
+      const existingData = (await lookupRes.json()) as { sha?: string };
+      if (typeof existingData.sha === "string") {
+        existingSha = existingData.sha;
+      }
+    } else if (lookupRes.status !== 404) {
+      const msg = await parseGitHubErrorMessage(lookupRes);
+      throw new GitHubApiError(mapGitHubStatusMessage(lookupRes.status, msg), lookupRes.status);
+    }
+  }
+
+  const formattedJson = `${JSON.stringify(validated.backlinks, null, 2)}\n`;
+  const encodedContent = Buffer.from(formattedJson, "utf-8").toString("base64");
+
+  const payload: Record<string, string> = {
+    message: params.commitMessage,
+    content: encodedContent,
+    branch: config.branch,
+  };
+  if (existingSha) {
+    payload.sha = existingSha;
+  }
+
+  const putResponse = await fetch(buildContentsUrl(config, BACKLINKS_REPO_PATH, false), {
+    method: "PUT",
+    headers: {
+      ...buildGitHubHeaders(config.token),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+
+  if (!putResponse.ok) {
+    const msg = await parseGitHubErrorMessage(putResponse);
+    throw new GitHubApiError(mapGitHubStatusMessage(putResponse.status, msg), putResponse.status);
+  }
+
+  const result = (await putResponse.json()) as {
+    content: { path: string; sha: string; html_url: string };
+    commit: { sha: string; html_url: string };
+  };
+
+  return {
+    backlinks: validated.backlinks,
+    path: result.content.path,
     sha: result.content.sha,
     htmlUrl: result.content.html_url,
     commitSha: result.commit.sha,

@@ -1,3 +1,6 @@
+import backlinksData from "../../content/backlinks.json";
+import type { BacklinkItem } from "@/lib/backlinks";
+
 export const SITE_CONFIG = {
   brandName: "Kakinada Washing Machine Care",
   shortName: "Kakinada Washer Care",
@@ -25,16 +28,7 @@ export const SITE_CONFIG = {
   creditLabel: "taruninti.in",
 } as const;
 
-export const SISTER_WEBSITES = [
-  {
-    label: "Fridge Repair in Kakinada",
-    href: "https://fridgerepairinkakinada.taruninti.in/",
-  },
-  {
-    label: "AC Repair in Kakinada",
-    href: "https://acrepairinkakinada.taruninti.in/",
-  },
-] as const;
+export const SISTER_WEBSITES: readonly BacklinkItem[] = backlinksData;
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
