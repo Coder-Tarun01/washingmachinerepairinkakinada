@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SITE_CONFIG } from "@/config/site";
 import { ALL_WASHING_MACHINE_SERVICES, FEATURED_SERVICE_CARDS } from "@/data/services";
 import { FAQItem } from "@/data/kakinada";
 import { buildBreadcrumbSchema, buildFAQSchema, buildServicePageSchema } from "@/lib/schema";
@@ -47,7 +46,6 @@ export const metadata: Metadata = {
         height: 832,
         alt: descaling.imageAlt,
       },
-      SITE_CONFIG.ogImage,
     ],
   },
 };
@@ -92,9 +90,9 @@ const INSTALL_FAQS: FAQItem[] = [
       "Yes, we carry 1.5m to 3m braided/PVC water inlet hoses, tap adapters, and flexible outlet drain pipes for immediate doorstep replacement.",
   },
   {
-    question: "How fast can you visit for installation or descaling in Kakinada?",
+    question: "How can I request installation or descaling in Kakinada?",
     answer:
-      "We offer same-day 60-minute doorstep slots all over Kakinada, 7 days a week.",
+      "Send your washing machine type, area in Kakinada, and requirement on WhatsApp. Inti Tarun Services helps connect you with an available independent local technician so you can confirm timing and charges directly.",
   },
 ];
 
@@ -119,7 +117,7 @@ export default function InstallationAndDescalingPage() {
       <ServicePageTemplate
         breadcrumbLabel="Installation & Drum Descaling"
         h1="Washing Machine Installation, Uninstallation & Drum Descaling in Kakinada"
-        heroSummary="Complete doorstep setup, shifting uninstallation, anti-vibration spirit leveling, hard-water drum descaling & tub deep cleaning, and drain pipe / inlet hose replacement all over Kakinada—discuss pricing directly."
+        heroSummary="Inti Tarun Services connects you with independent local technicians in Kakinada for washer installation, shifting uninstallation, leveling, hard-water drum descaling, and drain/inlet hose setup."
         services={[installation, descaling]}
         relatedCatalogItems={relatedItems}
         defaultServiceTitle={installation.title}

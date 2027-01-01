@@ -1,33 +1,39 @@
 import type { Metadata } from "next";
-import { CheckCircle2, Clock, Phone, ShieldCheck, Star } from "lucide-react";
+import { CheckCircle2, Info, Phone, ShieldAlert } from "lucide-react";
 import { SITE_CONFIG, buildServiceBookingMessage, buildWhatsAppUrl } from "@/config/site";
 import { HOME_FAQS } from "@/data/kakinada";
-import { buildBreadcrumbSchema, buildFAQSchema } from "@/lib/schema";
+import { buildBreadcrumbSchema, buildFAQSchema, buildHomeServiceSchema } from "@/lib/schema";
 import { JsonLd } from "@/components/JsonLd";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { HeroBookingCard } from "@/components/HeroBookingCard";
+import { HowItWorks } from "@/components/HowItWorks";
 import { ServiceCardGrid } from "@/components/ServiceCardGrid";
 import { RateCardAndIssues } from "@/components/RateCardAndIssues";
 import { BrandStrip } from "@/components/BrandStrip";
 import { KakinadaCoverage } from "@/components/KakinadaCoverage";
+import { HelpfulGuides } from "@/components/HelpfulGuides";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { RevealSection } from "@/components/RevealSection";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Washing Machine Repair in Kakinada | 60-Min Doorstep Service",
+    absolute: "Washing Machine Repair in Kakinada | Inti Tarun Services",
   },
   description:
-    "Need fast washing machine repair in Kakinada? Certified doorstep technicians for Top Load, Front Load, Semi-Automatic, Washer Dryer Combo, Installation & Drum Descaling. Discuss pricing directly via Call or WhatsApp.",
+    "Need washing machine repair in Kakinada? Inti Tarun Services connects you with local technicians for repair and maintenance via WhatsApp.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     url: "/",
-    title: "Washing Machine Repair in Kakinada | 60-Min Doorstep Service",
+    title: "Washing Machine Repair in Kakinada | Inti Tarun Services",
     description:
-      "Need fast washing machine repair in Kakinada? Certified doorstep technicians for Top Load, Front Load, Semi-Automatic, Washer Dryer Combo & Installation. Discuss pricing directly.",
-    images: [SITE_CONFIG.ogImage],
+      "Need washing machine repair in Kakinada? Inti Tarun Services connects you with local technicians for repair and maintenance via WhatsApp.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Washing Machine Repair in Kakinada | Inti Tarun Services",
+    description:
+      "Need washing machine repair in Kakinada? Inti Tarun Services connects you with local technicians for repair and maintenance via WhatsApp.",
   },
 };
 
@@ -40,6 +46,7 @@ export default function HomePage() {
     <>
       <JsonLd
         data={[
+          buildHomeServiceSchema(),
           buildFAQSchema(HOME_FAQS),
           buildBreadcrumbSchema([{ name: "Home", path: "/" }]),
         ]}
@@ -49,20 +56,22 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <div className="hero-glide-1 inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-950 shadow-2xs sm:text-sm">
-                <Star className="h-4 w-4 shrink-0 fill-amber-500 text-amber-500" aria-hidden="true" />
+              <div className="hero-glide-1 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-bold text-[#0F172A] sm:text-sm">
+                <Info className="h-4 w-4 shrink-0 text-[#0369A1]" aria-hidden="true" />
                 <span>
-                  4.9★ Rated ({SITE_CONFIG.reviewCountLabel}) • Same-Day Doorstep Service All Over Kakinada
+                  Inti Tarun Services • Independent Local Technicians • WhatsApp Enquiry
                 </span>
               </div>
 
-              <h1 className="hero-glide-1 mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-[44px] lg:leading-[1.12]">
-                Trusted Washing Machine Repair in Kakinada — 60-Minute Doorstep Service
+              <h1 className="hero-glide-1 mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-[46px] lg:leading-[1.1]">
+                Washing Machine Repair in Kakinada
               </h1>
 
               <p className="hero-glide-2 mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg">
-                Fast, transparent doorstep washing machine mechanic all over Kakinada for Top Load,
-                Front Load, Semi-Automatic, Washer Dryer Combo, Installation &amp; Drum Descaling.
+                Need reliable washing machine service in Kakinada? Inti Tarun Services connects you
+                with available independent local technicians for Top Load, Front Load,
+                Semi-Automatic, Washer Dryer Combo repair, installation, and washing machine
+                maintenance in Kakinada.
               </p>
 
               <div className="hero-glide-2 mt-6 flex flex-col gap-3 rounded-2xl border border-sky-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
@@ -71,11 +80,11 @@ export default function HomePage() {
                     Discuss Directly
                   </span>
                   <span className="rounded-md bg-sky-100 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-[#0369A1]">
-                    Direct Quote
+                    No Fixed Online Rate
                   </span>
                 </div>
                 <p className="text-xs font-semibold text-slate-700 sm:text-right sm:text-sm">
-                  Discuss charges directly on Call or WhatsApp • Upfront approval before repair
+                  Confirm availability &amp; charges with the technician before work begins
                 </p>
               </div>
 
@@ -84,33 +93,33 @@ export default function HomePage() {
                   href={heroWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-all duration-300 ease-out hover:bg-[#166534] sm:text-base"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 sm:text-base"
                 >
                   <WhatsAppIcon className="h-5 w-5" />
-                  <span>Discuss &amp; Book on WhatsApp</span>
+                  <span>Send Request on WhatsApp</span>
                 </a>
                 <a
                   href={SITE_CONFIG.telLink}
-                  aria-label="Call Now"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-all duration-300 ease-out hover:bg-slate-800 sm:text-base"
+                  aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 sm:text-base"
                 >
                   <Phone className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                  <span>Call Now</span>
+                  <span>Call {SITE_CONFIG.phoneDisplay}</span>
                 </a>
               </div>
 
               <div className="hero-glide-3 mt-6 grid grid-cols-1 gap-2.5 text-xs font-semibold text-slate-700 sm:grid-cols-3 sm:text-sm">
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5">
-                  <Clock className="h-4 w-4 shrink-0 text-[#0284C7]" aria-hidden="true" />
-                  <span>60-Min Technician Arrival</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
-                  <span>Genuine OEM Spare Parts</span>
-                </div>
-                <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0284C7]" aria-hidden="true" />
-                  <span>All 18 Services Covered</span>
+                  <span>All 18 Service Requests</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-[#0369A1]" aria-hidden="true" />
+                  <span>No Physical Shop</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <span>Subject to Availability</span>
                 </div>
               </div>
             </div>
@@ -122,21 +131,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <RevealSection>
-        <ServiceCardGrid />
-      </RevealSection>
-      <RevealSection>
-        <RateCardAndIssues />
-      </RevealSection>
-      <RevealSection>
-        <BrandStrip />
-      </RevealSection>
-      <RevealSection>
-        <KakinadaCoverage />
-      </RevealSection>
-      <RevealSection>
-        <FaqAccordion faqs={HOME_FAQS} />
-      </RevealSection>
+      <HowItWorks />
+      <ServiceCardGrid />
+      <RateCardAndIssues />
+      <BrandStrip />
+      <KakinadaCoverage />
+      <HelpfulGuides />
+      <FaqAccordion faqs={HOME_FAQS} />
     </>
   );
 }

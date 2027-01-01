@@ -10,7 +10,7 @@ interface FaqAccordionProps {
 export function FaqAccordion({
   faqs,
   title = "Frequently Asked Questions — Washing Machine Repair in Kakinada",
-  subtitle = "Everything you need to know about our doorstep inspection, direct pricing consultation, genuine spare parts, and service timing.",
+  subtitle = "Clear answers about how Inti Tarun Services connects you with independent local technicians, WhatsApp enquiries, charges, and service scope.",
 }: FaqAccordionProps) {
   return (
     <section id="faqs" className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
@@ -32,7 +32,7 @@ export function FaqAccordion({
             open={index === 0}
             className="group rounded-2xl border border-slate-200 bg-white transition-all duration-300 ease-out open:border-sky-300 open:shadow-sm"
           >
-            <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-[#0F172A] transition-colors duration-300 hover:text-[#0369A1] sm:text-base">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-sm font-bold text-[#0F172A] transition-colors duration-300 hover:text-[#0369A1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:text-base">
               <span>{faq.question}</span>
               <ChevronDown
                 className="h-5 w-5 shrink-0 text-slate-500 transition-transform duration-300 ease-out group-open:rotate-180 group-open:text-[#0284C7]"

@@ -3,10 +3,9 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CheckCircle2,
-  Clock,
+  Info,
   Phone,
-  ShieldCheck,
-  Star,
+  ShieldAlert,
   Wrench,
 } from "lucide-react";
 import { FeaturedServiceCard, RepairServiceItem } from "@/data/services";
@@ -76,8 +75,8 @@ export function ServicePageTemplate({
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <div className="hero-glide-1 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-xs font-bold text-[#0F172A]">
-                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
-                <span>{primaryService.badge} • Kakinada Doorstep Service</span>
+                <Info className="h-3.5 w-3.5 text-[#0369A1]" aria-hidden="true" />
+                <span>{primaryService.badge} • Independent Local Technicians</span>
               </div>
 
               <h1 className="hero-glide-1 mt-4 text-3xl font-black tracking-tight text-[#0F172A] sm:text-4xl lg:text-[42px] lg:leading-[1.14]">
@@ -93,7 +92,7 @@ export function ServicePageTemplate({
                   Discuss Directly
                 </span>
                 <p className="text-xs font-semibold text-slate-700 sm:text-sm">
-                  Discuss pricing directly via Call or WhatsApp • Upfront quote before repair
+                  Confirm availability &amp; charges directly with the technician before work begins
                 </p>
               </div>
 
@@ -102,29 +101,29 @@ export function ServicePageTemplate({
                   href={primaryWhatsApp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-300 ease-out hover:bg-[#166534] sm:text-base"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-base"
                 >
                   <WhatsAppIcon className="h-5 w-5" />
-                  <span>Discuss &amp; Book on WhatsApp</span>
+                  <span>Send Request on WhatsApp</span>
                 </a>
                 <a
                   href={SITE_CONFIG.telLink}
-                  aria-label="Call Now"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-300 ease-out hover:bg-slate-800 sm:text-base"
+                  aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:text-base"
                 >
                   <Phone className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                  <span>Call Now</span>
+                  <span>Call {SITE_CONFIG.phoneDisplay}</span>
                 </a>
               </div>
 
               <div className="hero-glide-3 mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-700 sm:text-sm">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-[#0284C7]" aria-hidden="true" />
-                  60-Min Doorstep Arrival
+                  <ShieldAlert className="h-4 w-4 text-[#0369A1]" aria-hidden="true" />
+                  No Physical Shop
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
-                  Genuine OEM Spares
+                  <CheckCircle2 className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
+                  Subject to Availability
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-[#0284C7]" aria-hidden="true" />
@@ -176,16 +175,16 @@ export function ServicePageTemplate({
                           {service.pricingLabel}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs font-bold text-amber-800">{service.badge}</p>
+                      <p className="mt-1 text-xs font-bold text-[#0369A1]">{service.badge}</p>
                       <p className="mt-2 text-sm text-slate-600">{service.scope}</p>
                       <a
                         href={buildWhatsAppUrl(buildServiceBookingMessage(service.title))}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2 text-xs font-bold text-white transition-colors duration-300 hover:bg-[#166534] sm:text-sm"
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2 text-xs font-bold text-white transition-colors duration-300 hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:text-sm"
                       >
                         <WhatsAppIcon className="h-4 w-4" />
-                        <span>Book {service.shortTitle}</span>
+                        <span>Enquire: {service.shortTitle}</span>
                       </a>
                     </div>
                   </div>
@@ -212,7 +211,8 @@ export function ServicePageTemplate({
                 </div>
                 <h2 className="mt-2 text-2xl font-extrabold text-white">{issuesTitle}</h2>
                 <p className="mt-1.5 text-sm text-slate-300">
-                  Common symptoms our Kakinada technicians diagnose and resolve on the same day.
+                  Common symptoms you can describe on WhatsApp when requesting an independent
+                  technician in Kakinada.
                 </p>
 
                 <div className="mt-6 space-y-3.5">

@@ -32,4 +32,4 @@ Stuffing heavy bedsheets or jeans past the rated capacity strains the **motor, d
 
 ## Need a Professional Checkup in Kakinada?
 
-Our certified technicians cover all areas of Kakinada for **drum descaling, bearing repair, PCB service, and complete installation**. Call or WhatsApp us to discuss your issue directly and book a 60-minute doorstep visit.
+Inti Tarun Services connects you with independent local technicians across Kakinada for **drum descaling, bearing repair, PCB checks, and installation**. Call or WhatsApp us to share your issue and check technician availability before work begins.

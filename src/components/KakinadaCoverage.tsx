@@ -14,22 +14,22 @@ export function KakinadaCoverage() {
               {SERVICE_COVERAGE_LABEL}
             </span>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
-              60-Minute Doorstep Washing Machine Mechanic All Over Kakinada
+              Connect With a Washing Machine Technician in Kakinada
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-              No matter where you live in Kakinada—city center, residential colonies, apartments,
-              or surrounding areas—our mobile service engineers reach your doorstep fast, 7 days a
-              week from 7:00 AM to 10:00 PM.
+              Share your area or landmark anywhere in Kakinada on WhatsApp. Inti Tarun Services
+              has no physical shop and coordinates requests online with independent local
+              technicians, subject to availability.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href={SITE_CONFIG.telLink}
-                aria-label="Call Now"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:bg-slate-800"
+                aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
                 <Phone className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                <span>Call Now</span>
+                <span>{SITE_CONFIG.phoneDisplay}</span>
               </a>
               <a
                 href={buildWhatsAppUrl(
@@ -37,10 +37,10 @@ export function KakinadaCoverage() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#166534]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                <span>WhatsApp Your Location</span>
+                <span>Share Location on WhatsApp</span>
               </a>
             </div>
           </div>
@@ -57,7 +57,8 @@ export function KakinadaCoverage() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-all duration-300 ease-out hover:border-sky-300 hover:bg-white hover:shadow-sm"
+                    aria-label={`Send WhatsApp request for ${segment.title}`}
+                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-all duration-300 hover:border-sky-300 hover:bg-white hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -75,7 +76,7 @@ export function KakinadaCoverage() {
                     </div>
                     <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
                       <Clock className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                      <span>All Over Kakinada • Discuss Directly</span>
+                      <span>All Over Kakinada • Subject to Availability</span>
                     </div>
                   </a>
                 );

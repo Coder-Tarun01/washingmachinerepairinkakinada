@@ -15,17 +15,16 @@ import { buildBreadcrumbSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: "Washing Machine Care Blog & Repair Guides",
   description:
-    "Practical washing machine maintenance tips, troubleshooting guides, and repair advice from certified Kakinada technicians.",
+    "Practical washing machine maintenance tips, safe troubleshooting checks, and repair guidance for households in Kakinada.",
   alternates: {
     canonical: `${SITE_CONFIG.domain}/blog`,
   },
   openGraph: {
     type: "website",
     url: `${SITE_CONFIG.domain}/blog`,
-    title: "Washing Machine Care Blog & Repair Guides | Kakinada",
+    title: "Washing Machine Care Blog & Repair Guides | Inti Tarun Services",
     description:
-      "Practical washing machine maintenance tips, troubleshooting guides, and repair advice from certified Kakinada technicians.",
-    images: [SITE_CONFIG.ogImage],
+      "Practical washing machine maintenance tips, safe troubleshooting checks, and repair guidance for households in Kakinada.",
   },
 };
 
@@ -101,7 +100,10 @@ export default function BlogIndexPage() {
                   </div>
 
                   <h2 className="mt-4 text-xl font-extrabold tracking-tight text-[#0F172A] transition-colors group-hover:text-[#0369A1]">
-                    <Link href={`/blog/${post.slug}`} className="focus:outline-none">
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                    >
                       {post.title}
                     </Link>
                   </h2>
@@ -120,7 +122,8 @@ export default function BlogIndexPage() {
                   </span>
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-1 font-bold text-[#0369A1] transition-colors hover:text-[#0F172A]"
+                    aria-label={`Read guide: ${post.title}`}
+                    className="inline-flex items-center gap-1 rounded-sm font-bold text-[#0369A1] transition-colors hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                   >
                     <span>Read Guide</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -138,26 +141,28 @@ export default function BlogIndexPage() {
                 Need a Washing Machine Technician in Kakinada?
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-300 sm:text-base">
-                60-minute doorstep checkup and repair for Top Load, Front Load, Semi-Automatic,
-                and Washer Dryer Combos. Discuss pricing directly via Call or WhatsApp.
+                Share your washing machine details on WhatsApp. Inti Tarun Services connects you
+                with available independent local technicians in Kakinada — confirm availability and
+                charges before work begins.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <a
                 href={SITE_CONFIG.telLink}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-100"
+                aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 <Phone className="h-4 w-4 text-[#0369A1]" aria-hidden="true" />
-                <span>Call Now</span>
+                <span>{SITE_CONFIG.phoneDisplay}</span>
               </a>
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#166534]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                <span>Book on WhatsApp</span>
+                <span>Send Request on WhatsApp</span>
               </a>
             </div>
           </div>

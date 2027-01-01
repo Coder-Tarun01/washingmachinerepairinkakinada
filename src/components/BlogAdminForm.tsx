@@ -1506,7 +1506,7 @@ export function BlogAdminForm() {
                   rows={16}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder={`## Introduction\n\nWrite your blog post in **Markdown**.\n\n- Tip 1\n- Tip 2\n\n### Need Doorstep Service in Kakinada?\n\nCall or WhatsApp our certified technicians anytime.`}
+                  placeholder={`## Introduction\n\nWrite your blog post in **Markdown**.\n\n- Tip 1\n- Tip 2\n\n### Need a Washing Machine Technician in Kakinada?\n\nCall or WhatsApp to connect with an available independent local technician.`}
                   className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-sm leading-6 text-[#0F172A] shadow-xs outline-none transition focus:border-[#0284C7] focus:ring-2 focus:ring-sky-200"
                 />
               ) : (

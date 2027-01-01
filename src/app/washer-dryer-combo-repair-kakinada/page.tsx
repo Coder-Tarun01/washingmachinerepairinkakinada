@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SITE_CONFIG } from "@/config/site";
 import { ALL_WASHING_MACHINE_SERVICES, FEATURED_SERVICE_CARDS } from "@/data/services";
 import { FAQItem } from "@/data/kakinada";
 import { buildBreadcrumbSchema, buildFAQSchema, buildServicePageSchema } from "@/lib/schema";
@@ -40,7 +39,6 @@ export const metadata: Metadata = {
         height: 832,
         alt: service.imageAlt,
       },
-      SITE_CONFIG.ogImage,
     ],
   },
 };
@@ -106,8 +104,8 @@ export default function WasherDryerComboPage() {
       />
       <ServicePageTemplate
         breadcrumbLabel="Washer Dryer Combo Repair"
-        h1="Washer Dryer Combo Repair in Kakinada — Doorstep Checkup"
-        heroSummary="Specialized technicians all over Kakinada for all-in-one Washer Dryer Combo units. Complete dryer heater, blower fan, condenser lint airway, NTC sensor, drum bearing & inverter PCB checkup—discuss pricing directly."
+        h1="Washer Dryer Combo Repair in Kakinada"
+        heroSummary="Inti Tarun Services connects you with independent local technicians in Kakinada for Washer Dryer Combo units. Enquire on WhatsApp about dryer heaters, blower fans, condenser lint ducts, NTC sensors, drum bearings, and inverter PCBs."
         services={[service]}
         relatedCatalogItems={relatedItems}
         defaultServiceTitle={service.title}

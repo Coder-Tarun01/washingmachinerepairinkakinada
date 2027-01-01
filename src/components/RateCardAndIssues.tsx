@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Phone, ShieldCheck, Wrench } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, Phone, Wrench } from "lucide-react";
 import {
   ALL_WASHING_MACHINE_SERVICES,
   COMMON_ISSUES,
@@ -39,14 +39,15 @@ export function RateCardAndIssues() {
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0369A1]">
               <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-              Complete 18-Service Washing Machine Catalog
+              Complete 18-Service Request List
             </span>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
-              Every Washing Machine Repair, Part &amp; Checkup We Handle
+              Washing Machine Repairs, Maintenance &amp; Checkups You Can Request
             </h2>
             <p className="mt-2 text-sm text-slate-600 sm:text-base">
-              Discuss pricing directly on Call or WhatsApp. Our technician inspects your washing
-              machine at your doorstep and confirms the exact quote before starting work.
+              Discuss charges directly on Call or WhatsApp. Confirm inspection fees, spare part
+              availability, and repair costs with the independent technician before any work
+              begins.
             </p>
 
             {/* Interactive Category Tabs */}
@@ -68,7 +69,7 @@ export function RateCardAndIssues() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tab)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all duration-300 ease-out sm:text-sm ${
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:text-sm ${
                       isSelected
                         ? "bg-[#0F172A] text-white shadow-xs"
                         : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:bg-white hover:text-[#0369A1]"
@@ -82,8 +83,8 @@ export function RateCardAndIssues() {
 
             <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70">
               <div className="grid grid-cols-12 border-b border-slate-200 bg-[#0F172A] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white sm:px-5">
-                <div className="col-span-8">Service / Spare Part</div>
-                <div className="col-span-4 text-right">Pricing</div>
+                <div className="col-span-8">Service / Issue Type</div>
+                <div className="col-span-4 text-right">Enquiry</div>
               </div>
               <ul className="divide-y divide-slate-200">
                 {filteredServices.map((item) => {
@@ -110,7 +111,8 @@ export function RateCardAndIssues() {
                           href={itemWhatsApp}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-extrabold text-[#15803D] ring-1 ring-emerald-200 transition-colors duration-300 hover:bg-[#15803D] hover:text-white"
+                          aria-label={`Request ${item.title} on WhatsApp`}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-extrabold text-[#15803D] ring-1 ring-emerald-200 transition-colors duration-300 hover:bg-[#15803D] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                         >
                           <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Discuss Directly</span>
@@ -122,18 +124,18 @@ export function RateCardAndIssues() {
               </ul>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs font-medium text-emerald-950 sm:text-sm">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3 text-xs font-medium text-[#0F172A] sm:text-sm">
               <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
-                Upfront approval before any part replacement • Genuine OEM spare parts
+                <Info className="h-4 w-4 shrink-0 text-[#0369A1]" aria-hidden="true" />
+                Confirm charges &amp; spare part details directly with the technician before work starts
               </span>
               <a
                 href={generalWhatsApp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-[#15803D] underline underline-offset-2 hover:text-[#166534]"
+                className="rounded-sm font-bold text-[#15803D] underline underline-offset-2 hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
-                Discuss on WhatsApp →
+                Send Request on WhatsApp →
               </a>
             </div>
           </div>
@@ -143,15 +145,15 @@ export function RateCardAndIssues() {
               <div className="flex items-center gap-2 text-sky-400">
                 <Wrench className="h-5 w-5" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-wider">
-                  Same-Day Doorstep Fixes
+                  Issue Checklist
                 </span>
               </div>
               <h3 className="mt-2 text-xl font-extrabold text-white">
-                Common Washing Machine Issues We Fix
+                Common Washing Machine Issues
               </h3>
               <p className="mt-1.5 text-sm text-slate-300">
-                Our mobile vans all over Kakinada carry inlet valves, drain pumps, pressure sensors,
-                door locks, drive belts, suspension rods, bearings, and descaling kits.
+                Share the symptoms or error codes below on WhatsApp so we can help connect you with
+                an available independent local technician in Kakinada.
               </p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -174,23 +176,23 @@ export function RateCardAndIssues() {
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4 text-xs text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  Genuine Spare Parts
+                  Confirm availability first
                 </span>
                 <div className="flex items-center gap-3">
                   <a
                     href={SITE_CONFIG.telLink}
-                    aria-label="Call Now"
-                    className="inline-flex items-center gap-1.5 font-bold text-sky-300 transition-colors duration-300 hover:text-sky-200"
+                    aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                    className="inline-flex items-center gap-1.5 rounded-sm font-bold text-sky-300 transition-colors duration-300 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   >
                     <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Call Now</span>
+                    <span>{SITE_CONFIG.phoneDisplay}</span>
                   </a>
                   <a
                     href={generalWhatsApp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="WhatsApp"
-                    className="inline-flex items-center gap-1.5 font-bold text-emerald-400 transition-colors duration-300 hover:text-emerald-300"
+                    aria-label="Send washing machine inspection request on WhatsApp"
+                    className="inline-flex items-center gap-1.5 rounded-sm font-bold text-emerald-400 transition-colors duration-300 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <WhatsAppIcon className="h-3.5 w-3.5" />
                     <span>WhatsApp</span>

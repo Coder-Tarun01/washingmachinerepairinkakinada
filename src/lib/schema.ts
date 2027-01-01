@@ -2,56 +2,66 @@ import { SITE_CONFIG } from "@/config/site";
 import { FAQItem } from "@/data/kakinada";
 import { ALL_WASHING_MACHINE_SERVICES, FeaturedServiceCard } from "@/data/services";
 
-export function buildLocalBusinessSchema() {
+export function buildOrganizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "HomeAndConstructionBusiness",
-    "@id": `${SITE_CONFIG.domain}/#business`,
+    "@type": "Organization",
+    "@id": `${SITE_CONFIG.domain}/#organization`,
     name: SITE_CONFIG.brandName,
     url: SITE_CONFIG.domain,
+    description: SITE_CONFIG.disclaimerShort,
     logo: {
       "@type": "ImageObject",
       url: SITE_CONFIG.logoUrl,
       width: 1536,
       height: 1024,
     },
-    image: SITE_CONFIG.logoUrl,
-    telephone: SITE_CONFIG.schemaTelephone,
-    currenciesAccepted: "INR",
-    paymentAccepted: "Cash, UPI, Card",
-    openingHours: "Mo-Su 07:00-22:00",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Kakinada",
-      addressRegion: "Andhra Pradesh",
-      addressCountry: "IN",
-    },
     areaServed: {
       "@type": "City",
-      name: "Kakinada",
+      name: SITE_CONFIG.city,
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: SITE_CONFIG.ratingValue,
-      reviewCount: SITE_CONFIG.reviewCountNumeric,
-      bestRating: "5",
-      worstRating: "1",
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: SITE_CONFIG.schemaTelephone,
+      contactType: "customer service",
+      areaServed: "IN",
+      availableLanguage: ["en", "te"],
+    },
+  };
+}
+
+export function buildHomeServiceSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Washing Machine Repair in Kakinada",
+    description:
+      "Inti Tarun Services connects households in Kakinada with independent local technicians via WhatsApp for washing machine repair, service, installation, and maintenance.",
+    url: SITE_CONFIG.domain,
+    serviceType:
+      "Washing machine repair, washing machine service, washing machine maintenance, installation",
+    areaServed: {
+      "@type": "City",
+      name: SITE_CONFIG.city,
+    },
+    provider: {
+      "@id": `${SITE_CONFIG.domain}/#organization`,
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Kakinada Washing Machine Repair & Checkup Catalog",
+      name: "Kakinada Washing Machine Services & Repair Requests",
       itemListElement: ALL_WASHING_MACHINE_SERVICES.map((service) => ({
         "@type": "Offer",
         url: SITE_CONFIG.domain,
-        description: "Discuss directly for doorstep inspection and repair quote",
-        availability: "https://schema.org/InStock",
+        description:
+          "Request connection with an available independent local technician via WhatsApp to discuss charges directly.",
         itemOffered: {
           "@type": "Service",
           name: service.title,
           description: service.details,
-          areaServed: "Kakinada",
+          areaServed: SITE_CONFIG.city,
           provider: {
-            "@id": `${SITE_CONFIG.domain}/#business`,
+            "@id": `${SITE_CONFIG.domain}/#organization`,
           },
         },
       })),
@@ -91,20 +101,16 @@ export function buildServicePageSchema(
     serviceType: items.map((item) => item.title).join(", "),
     areaServed: {
       "@type": "City",
-      name: "Kakinada",
+      name: SITE_CONFIG.city,
     },
     provider: {
-      "@type": "HomeAndConstructionBusiness",
-      name: SITE_CONFIG.brandName,
-      telephone: SITE_CONFIG.schemaTelephone,
-      url: SITE_CONFIG.domain,
-      logo: SITE_CONFIG.logoUrl,
+      "@id": `${SITE_CONFIG.domain}/#organization`,
     },
     offers: items.map((item) => ({
       "@type": "Offer",
       name: item.title,
-      description: "Discuss directly for doorstep inspection and repair quote",
-      availability: "https://schema.org/InStock",
+      description:
+        "Request connection with an available independent local technician via WhatsApp to discuss charges directly.",
       url: `${SITE_CONFIG.domain}${pagePath}`,
     })),
   };
@@ -130,8 +136,15 @@ export function buildArticleSchema(post: {
   date: string;
   updatedAt?: string;
   author: string;
+  featuredImage?: string;
 }) {
   const url = `${SITE_CONFIG.domain}/blog/${post.slug}`;
+  const absoluteImage = post.featuredImage
+    ? /^https?:\/\//i.test(post.featuredImage)
+      ? post.featuredImage
+      : `${SITE_CONFIG.domain}${post.featuredImage}`
+    : undefined;
+
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -158,6 +171,6 @@ export function buildArticleSchema(post: {
         url: SITE_CONFIG.logoUrl,
       },
     },
-    image: SITE_CONFIG.logoUrl,
+    ...(absoluteImage ? { image: absoluteImage } : {}),
   };
 }

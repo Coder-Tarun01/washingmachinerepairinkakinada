@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
 import { RouteTransition } from "@/components/RouteTransition";
 import { JsonLd } from "@/components/JsonLd";
-import { buildLocalBusinessSchema } from "@/lib/schema";
+import { buildOrganizationSchema } from "@/lib/schema";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -30,22 +30,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.domain),
   title: {
-    default: "Washing Machine Repair in Kakinada | 60-Min Doorstep Service",
-    template: "%s | Kakinada Washing Machine Care",
+    default: "Washing Machine Repair in Kakinada | Inti Tarun Services",
+    template: "%s | Inti Tarun Services",
   },
   description:
-    "Need fast washing machine repair in Kakinada? Certified doorstep technicians for Top Load, Front Load, Semi-Automatic, Washer Dryer Combo, Installation & Drum Descaling. Discuss pricing directly via Call or WhatsApp.",
-  keywords: [
-    "Washing Machine Repair in Kakinada",
-    "Top Load Washing Machine Repair Kakinada",
-    "Front Load Washing Machine Repair Kakinada",
-    "Semi Automatic Washing Machine Repair Kakinada",
-    "Washer Dryer Combo Repair Kakinada",
-    "Washing Machine Installation Kakinada",
-    "Washing Machine Drum Descaling Kakinada",
-    "Doorstep Washing Machine Mechanic Kakinada",
-    "Kakinada Washing Machine Care",
-  ],
+    "Need washing machine repair in Kakinada? Inti Tarun Services connects you with local technicians for repair and maintenance via WhatsApp.",
   authors: [{ name: SITE_CONFIG.brandName }],
   creator: SITE_CONFIG.brandName,
   publisher: SITE_CONFIG.brandName,
@@ -69,17 +58,15 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_CONFIG.domain,
     siteName: SITE_CONFIG.brandName,
-    title: "Washing Machine Repair in Kakinada | 60-Min Doorstep Service",
+    title: "Washing Machine Repair in Kakinada | Inti Tarun Services",
     description:
-      "Fast doorstep washing machine repair all over Kakinada for Top Load, Front Load, Semi-Automatic, Washer Dryer Combo & Installation. Discuss pricing directly.",
-    images: [SITE_CONFIG.ogImage],
+      "Need washing machine repair in Kakinada? Inti Tarun Services connects you with local technicians for repair and maintenance via WhatsApp.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Washing Machine Repair in Kakinada | 60-Min Doorstep Service",
+    title: "Washing Machine Repair in Kakinada | Inti Tarun Services",
     description:
-      "60-minute doorstep washing machine repair & checkup all over Kakinada. Discuss pricing directly on Call or WhatsApp.",
-    images: ["/my%20logo.png"],
+      "Need washing machine repair in Kakinada? Inti Tarun Services connects you with local technicians for repair and maintenance via WhatsApp.",
   },
 };
 
@@ -100,7 +87,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <JsonLd data={buildLocalBusinessSchema()} />
+        <JsonLd data={buildOrganizationSchema()} />
         <Navbar />
         <main id="main-content" className="flex-1">
           <RouteTransition>{children}</RouteTransition>

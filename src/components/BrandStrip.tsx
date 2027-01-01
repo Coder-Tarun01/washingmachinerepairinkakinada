@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import { Info, ShieldAlert } from "lucide-react";
 import { SUPPORTED_BRANDS, SupportedBrand } from "@/data/kakinada";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -13,18 +13,18 @@ function BrandCard({ brand }: { brand: SupportedBrand }) {
 export function BrandStrip() {
   return (
     <section
-      aria-label="Supported washing machine brands"
+      aria-label="Common washing machine brands"
       className="bg-slate-50 py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0369A1]">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Multi-Brand Certified Technicians
+              <Info className="h-4 w-4" aria-hidden="true" />
+              Independent Multi-Brand Requests
             </p>
             <h2 className="mt-1 text-xl font-extrabold text-[#0F172A] sm:text-2xl">
-              Specialized Spare Parts &amp; Diagnostics for Every Major Brand
+              Brands You Can Enquire About
             </h2>
           </div>
           <p className="text-xs font-semibold text-slate-600 sm:text-sm">
@@ -57,6 +57,17 @@ export function BrandStrip() {
               ))}
             </div>
           </div>
+        </div>
+
+        <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs leading-relaxed text-amber-950 sm:text-sm">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <p>
+            <strong>Independent Service Disclaimer:</strong> Brand names and logos are shown for
+            identification purposes only. Inti Tarun Services connects customers with independent
+            local technicians and is <strong>not</strong> an authorized service center or affiliated
+            with any washing machine brand. If your appliance is under manufacturer warranty,
+            contact the brand&apos;s official service channel first.
+          </p>
         </div>
       </div>
     </section>

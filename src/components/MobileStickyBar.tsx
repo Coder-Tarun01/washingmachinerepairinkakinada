@@ -16,21 +16,21 @@ export function MobileStickyBar() {
       <div className="mx-auto grid max-w-lg grid-cols-2 gap-2.5">
         <a
           href={SITE_CONFIG.telLink}
-          aria-label="Call Now"
-          className="flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-3 py-3 text-sm font-bold text-white transition-colors duration-300 active:bg-slate-800"
+          aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] px-2.5 py-3 text-xs font-bold text-white transition-colors duration-300 active:bg-slate-800 sm:text-sm"
         >
-          <Phone className="h-4 w-4 text-sky-400" aria-hidden="true" />
-          <span>Call Now</span>
+          <Phone className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
+          <span>{SITE_CONFIG.phoneDisplay}</span>
         </a>
         <a
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp Us"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-3 py-3 text-sm font-bold text-white transition-colors duration-300 active:bg-[#166534]"
+          aria-label="Send Request on WhatsApp"
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-2.5 py-3 text-xs font-bold text-white transition-colors duration-300 active:bg-[#166534] sm:text-sm"
         >
           <WhatsAppIcon className="h-4 w-4 shrink-0" />
-          <span>WhatsApp Us</span>
+          <span>WhatsApp Request</span>
         </a>
       </div>
     </div>

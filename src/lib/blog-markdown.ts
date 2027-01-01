@@ -14,6 +14,19 @@ export interface BlogPostFrontmatter {
 export interface BlogPostSummary extends BlogPostFrontmatter {
   slug: string;
   readingTimeMinutes: number;
+  featuredImage?: string;
+}
+
+export function extractFirstMarkdownImage(content: string): string | undefined {
+  const match = content.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/);
+  if (!match) return undefined;
+  const raw = match[1].trim();
+  if (/^\/(?!\/)/.test(raw) || /^https?:\/\//i.test(raw)) {
+    const cleanPath = raw.split(/[?#]/)[0].toLowerCase();
+    if (/\.(mp4|webm|mov)$/i.test(cleanPath)) return undefined;
+    return raw;
+  }
+  return undefined;
 }
 
 export interface BlogPost extends BlogPostSummary {
@@ -72,6 +85,8 @@ export function parseMarkdownPost(slug: string, rawMarkdown: string): BlogPost {
       ? data.category.trim()
       : "Repair Tips";
 
+  const featuredImage = extractFirstMarkdownImage(content);
+
   return {
     slug,
     title,
@@ -82,6 +97,7 @@ export function parseMarkdownPost(slug: string, rawMarkdown: string): BlogPost {
     category,
     content: content.trim(),
     readingTimeMinutes: estimateReadingTime(content),
+    ...(featuredImage ? { featuredImage } : {}),
   };
 }
 

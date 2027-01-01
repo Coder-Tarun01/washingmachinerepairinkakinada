@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SITE_CONFIG } from "@/config/site";
 import { ALL_WASHING_MACHINE_SERVICES, FEATURED_SERVICE_CARDS } from "@/data/services";
 import { FAQItem } from "@/data/kakinada";
 import { buildBreadcrumbSchema, buildFAQSchema, buildServicePageSchema } from "@/lib/schema";
@@ -15,7 +14,7 @@ const relatedItems = ALL_WASHING_MACHINE_SERVICES.filter((s) =>
 const PAGE_TITLE =
   "Front Load Washing Machine Repair in Kakinada | Doorstep Checkup";
 const PAGE_DESCRIPTION =
-  "Certified Fully Automatic Front Load Washing Machine Checkup & repair all over Kakinada. Drum bearing & oil seal replacement, shock absorbers, door lock latch, drain pump & inverter PCB repair. Discuss pricing directly.";
+  "Request an independent local technician for Fully Automatic Front Load washing machine repair and checkup in Kakinada. Enquire about drum bearings, oil seals, shock absorbers, door locks & PCB issues via WhatsApp.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -40,7 +39,6 @@ export const metadata: Metadata = {
         height: 832,
         alt: service.imageAlt,
       },
-      SITE_CONFIG.ogImage,
     ],
   },
 };
@@ -106,8 +104,8 @@ export default function FrontLoadPage() {
       />
       <ServicePageTemplate
         breadcrumbLabel="Front Load Washing Machine Repair"
-        h1="Front Load Washing Machine Repair in Kakinada — Doorstep Checkup"
-        heroSummary="Expert doorstep technicians all over Kakinada for LG, IFB, Bosch, Samsung & Siemens front-load washers. Drum bearing & seal replacement, shock absorbers, door lock sensors, drain pumps & inverter PCBs—discuss pricing directly."
+        h1="Front Load Washing Machine Repair in Kakinada"
+        heroSummary="Inti Tarun Services connects you with independent local technicians in Kakinada for front-load washing machines. Enquire on WhatsApp about drum bearings, shock absorbers, door lock sensors, drain pumps, and PCBs."
         services={[service]}
         relatedCatalogItems={relatedItems}
         defaultServiceTitle={service.title}

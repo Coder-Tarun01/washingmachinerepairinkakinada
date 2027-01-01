@@ -32,25 +32,28 @@ export async function generateMetadata({
   }
 
   const canonical = `${SITE_CONFIG.domain}/blog/${post.slug}`;
+  const description = post.excerpt || `${post.title} — ${SITE_CONFIG.brandName}`;
+  const imageObj = post.featuredImage ? [{ url: post.featuredImage, alt: post.title }] : undefined;
+
   return {
     title: post.title,
-    description: post.excerpt || `${post.title} — ${SITE_CONFIG.brandName}`,
+    description,
     alternates: { canonical },
     openGraph: {
       type: "article",
       url: canonical,
       title: post.title,
-      description: post.excerpt || `${post.title} — ${SITE_CONFIG.brandName}`,
+      description,
       publishedTime: post.date,
       modifiedTime: post.updatedAt || post.date,
       authors: [post.author],
-      images: [SITE_CONFIG.ogImage],
+      ...(imageObj ? { images: imageObj } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
-      description: post.excerpt || `${post.title} — ${SITE_CONFIG.brandName}`,
-      images: ["/my%20logo.png"],
+      description,
+      ...(post.featuredImage ? { images: [post.featuredImage] } : {}),
     },
   };
 }
@@ -144,25 +147,27 @@ export default async function BlogPostPage({
                 Still Facing a Washing Machine Issue?
               </h2>
               <p className="mt-1 text-sm text-slate-300">
-                Book a 60-minute doorstep technician visit anywhere in Kakinada.
+                Share your washer details on WhatsApp to connect with an available independent
+                local technician in Kakinada.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <a
                 href={SITE_CONFIG.telLink}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0F172A] transition hover:bg-slate-100"
+                aria-label={`Call ${SITE_CONFIG.phoneDisplay}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0F172A] transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 <Phone className="h-4 w-4 text-[#0369A1]" aria-hidden="true" />
-                <span>Call Now</span>
+                <span>{SITE_CONFIG.phoneDisplay}</span>
               </a>
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#166534]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                <span>WhatsApp</span>
+                <span>Send Request on WhatsApp</span>
               </a>
             </div>
           </div>

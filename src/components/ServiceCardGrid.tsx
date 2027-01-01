@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Star } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Wrench } from "lucide-react";
 import { FEATURED_SERVICE_CARDS } from "@/data/services";
 import { buildServiceBookingMessage, buildWhatsAppUrl } from "@/config/site";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -11,22 +11,22 @@ export function ServiceCardGrid() {
       <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0369A1]">
-            Doorstep Washing Machine Checkup &amp; Setup
+            Repair, Setup &amp; Maintenance Requests
           </span>
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
-            Doorstep Washing Machine Services All Over Kakinada
+            Washing Machine Service in Kakinada
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
-            Specialized inspection, installation, descaling, and repair for Top Load, Front Load,
-            Semi-Automatic, and Washer Dryer Combo units. Discuss pricing directly before work
-            begins.
+            Request an independent local washing machine technician in Kakinada for inspection,
+            installation, descaling, and repair. Discuss availability and charges directly before
+            work begins.
           </p>
         </div>
         <Link
           href="/contact"
-          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#0369A1] transition-colors duration-300 hover:text-[#0F172A]"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm font-bold text-[#0369A1] transition-colors duration-300 hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
         >
-          <span>Schedule Instant Technician Visit</span>
+          <span>Request a Technician Visit</span>
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
@@ -37,7 +37,7 @@ export function ServiceCardGrid() {
           return (
             <article
               key={service.id}
-              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-400 ease-out hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
             >
               <div>
                 <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100">
@@ -50,8 +50,8 @@ export function ServiceCardGrid() {
                     className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent p-3">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50/95 px-2.5 py-1 text-xs font-bold text-amber-950 shadow-xs">
-                      <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#0F172A] shadow-xs">
+                      <Wrench className="h-3.5 w-3.5 text-[#0369A1]" aria-hidden="true" />
                       <span>{service.badge}</span>
                     </div>
                   </div>
@@ -67,7 +67,7 @@ export function ServiceCardGrid() {
                       {service.pricingLabel}
                     </span>
                     <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
-                      Call / WhatsApp for Quote
+                      Confirm on Call / WhatsApp
                     </span>
                   </div>
 
@@ -93,7 +93,7 @@ export function ServiceCardGrid() {
               <div className="mt-6 flex items-center gap-3 border-t border-slate-100 p-6 pt-4">
                 <Link
                   href={service.href}
-                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-[#0F172A] transition-colors duration-300 ease-out hover:border-slate-400 hover:bg-slate-50"
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-[#0F172A] transition-colors duration-300 hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                 >
                   <span>View Details</span>
                 </Link>
@@ -101,10 +101,11 @@ export function ServiceCardGrid() {
                   href={bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-3.5 py-2.5 text-sm font-bold text-white transition-colors duration-300 ease-out hover:bg-[#166534]"
+                  aria-label={`Send WhatsApp request for ${service.shortTitle}`}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-3.5 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
-                  <span>Book Now</span>
+                  <span>Enquire</span>
                 </a>
               </div>
             </article>

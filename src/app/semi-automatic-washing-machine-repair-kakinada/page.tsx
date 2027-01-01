@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SITE_CONFIG } from "@/config/site";
 import { ALL_WASHING_MACHINE_SERVICES, FEATURED_SERVICE_CARDS } from "@/data/services";
 import { FAQItem } from "@/data/kakinada";
 import { buildBreadcrumbSchema, buildFAQSchema, buildServicePageSchema } from "@/lib/schema";
@@ -40,7 +39,6 @@ export const metadata: Metadata = {
         height: 832,
         alt: service.imageAlt,
       },
-      SITE_CONFIG.ogImage,
     ],
   },
 };
@@ -106,8 +104,8 @@ export default function SemiAutomaticPage() {
       />
       <ServicePageTemplate
         breadcrumbLabel="Semi-Automatic Washing Machine Repair"
-        h1="Semi-Automatic Washing Machine Repair in Kakinada — 60-Min Service"
-        heroSummary="Reliable doorstep repair all over Kakinada for twin-tub Semi-Automatic washing machines. We fix wash & spin motors, timers, drive belts, spin lid brakes, pulsators, and drain valves—discuss pricing directly."
+        h1="Semi-Automatic Washing Machine Repair in Kakinada"
+        heroSummary="Inti Tarun Services connects you with independent local technicians in Kakinada for twin-tub Semi-Automatic washing machines. Enquire on WhatsApp about wash and spin motors, timers, drive belts, spin lid brakes, pulsators, and drain valves."
         services={[service]}
         relatedCatalogItems={relatedItems}
         defaultServiceTitle={service.title}
