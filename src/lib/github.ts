@@ -4,6 +4,11 @@ import {
   type BacklinkItem,
   validateBacklinks,
 } from "@/lib/backlinks";
+import {
+  REVIEWS_REPO_PATH,
+  type CustomerReview,
+  validateReviews,
+} from "@/lib/reviews";
 import { parseMarkdownPost, type BlogPost } from "@/lib/blog-markdown";
 import { isValidSlug } from "@/lib/blog-utils";
 
@@ -697,6 +702,156 @@ export async function updateRepoBacklinks(params: {
 
   return {
     backlinks: validated.backlinks,
+    path: result.content.path,
+    sha: result.content.sha,
+    htmlUrl: result.content.html_url,
+    commitSha: result.commit.sha,
+    commitUrl: result.commit.html_url,
+    branch: config.branch,
+  };
+}
+
+export interface RepoReviewsDetail {
+  reviews: CustomerReview[];
+  path: string;
+  sha: string | null;
+  htmlUrl: string | null;
+}
+
+export async function getRepoReviews(): Promise<RepoReviewsDetail> {
+  const config = getGitHubConfig();
+  const url = buildContentsUrl(config, REVIEWS_REPO_PATH, true);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: buildGitHubHeaders(config.token),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return {
+      reviews: [],
+      path: REVIEWS_REPO_PATH,
+      sha: null,
+      htmlUrl: null,
+    };
+  }
+
+  if (!response.ok) {
+    const msg = await parseGitHubErrorMessage(response);
+    throw new GitHubApiError(mapGitHubStatusMessage(response.status, msg), response.status);
+  }
+
+  const data = (await response.json()) as {
+    content?: string;
+    encoding?: string;
+    sha: string;
+    path: string;
+    html_url: string;
+  };
+
+  if (!data.content || data.encoding !== "base64") {
+    throw new GitHubApiError("Unexpected file encoding returned by GitHub.", 502);
+  }
+
+  const rawJson = Buffer.from(data.content.replace(/\n/g, ""), "base64")
+    .toString("utf-8")
+    .replace(/^\uFEFF/, "");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    throw new GitHubApiError(`${REVIEWS_REPO_PATH} contains invalid JSON.`, 500);
+  }
+
+  const validated = validateReviews(parsed);
+  if (!validated.ok) {
+    throw new GitHubApiError(`${REVIEWS_REPO_PATH} is invalid: ${validated.error}`, 500);
+  }
+
+  return {
+    reviews: validated.reviews,
+    path: data.path,
+    sha: data.sha,
+    htmlUrl: data.html_url,
+  };
+}
+
+export interface UpdateRepoReviewsResult {
+  reviews: CustomerReview[];
+  path: string;
+  sha: string;
+  htmlUrl: string;
+  commitSha: string;
+  commitUrl: string;
+  branch: string;
+}
+
+export async function updateRepoReviews(params: {
+  reviews: CustomerReview[];
+  sha?: string | null;
+  commitMessage: string;
+}): Promise<UpdateRepoReviewsResult> {
+  const validated = validateReviews(params.reviews);
+  if (!validated.ok) {
+    throw new GitHubApiError(validated.error, 400);
+  }
+
+  const config = getGitHubConfig();
+  let existingSha = params.sha?.trim() || undefined;
+
+  if (!existingSha) {
+    const lookupRes = await fetch(buildContentsUrl(config, REVIEWS_REPO_PATH, true), {
+      method: "GET",
+      headers: buildGitHubHeaders(config.token),
+      cache: "no-store",
+    });
+
+    if (lookupRes.ok) {
+      const existingData = (await lookupRes.json()) as { sha?: string };
+      if (typeof existingData.sha === "string") {
+        existingSha = existingData.sha;
+      }
+    } else if (lookupRes.status !== 404) {
+      const msg = await parseGitHubErrorMessage(lookupRes);
+      throw new GitHubApiError(mapGitHubStatusMessage(lookupRes.status, msg), lookupRes.status);
+    }
+  }
+
+  const formattedJson = `${JSON.stringify(validated.reviews, null, 2)}\n`;
+  const encodedContent = Buffer.from(formattedJson, "utf-8").toString("base64");
+
+  const payload: Record<string, string> = {
+    message: params.commitMessage,
+    content: encodedContent,
+    branch: config.branch,
+  };
+  if (existingSha) {
+    payload.sha = existingSha;
+  }
+
+  const putResponse = await fetch(buildContentsUrl(config, REVIEWS_REPO_PATH, false), {
+    method: "PUT",
+    headers: {
+      ...buildGitHubHeaders(config.token),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+
+  if (!putResponse.ok) {
+    const msg = await parseGitHubErrorMessage(putResponse);
+    throw new GitHubApiError(mapGitHubStatusMessage(putResponse.status, msg), putResponse.status);
+  }
+
+  const result = (await putResponse.json()) as {
+    content: { path: string; sha: string; html_url: string };
+    commit: { sha: string; html_url: string };
+  };
+
+  return {
+    reviews: validated.reviews,
     path: result.content.path,
     sha: result.content.sha,
     htmlUrl: result.content.html_url,

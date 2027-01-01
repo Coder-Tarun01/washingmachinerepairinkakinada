@@ -22,6 +22,7 @@ import {
   PencilLine,
   RefreshCw,
   Send,
+  Star,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -34,6 +35,7 @@ import {
 } from "@/lib/blog-utils";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { BacklinksAdminManager } from "@/components/BacklinksAdminManager";
+import { ReviewsAdminManager } from "@/components/ReviewsAdminManager";
 
 interface RepoFileItem {
   slug: string;
@@ -94,7 +96,7 @@ export function BlogAdminForm() {
   const [adminPassword, setAdminPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
-  const [activeSection, setActiveSection] = useState<"blog" | "backlinks">("blog");
+  const [activeSection, setActiveSection] = useState<"blog" | "reviews" | "backlinks">("blog");
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -702,7 +704,7 @@ export function BlogAdminForm() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
-        <div role="tablist" aria-label="Admin sections" className="inline-flex gap-1">
+        <div role="tablist" aria-label="Admin sections" className="inline-flex flex-wrap gap-1">
           <button
             type="button"
             role="tab"
@@ -716,6 +718,20 @@ export function BlogAdminForm() {
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             <span>Blog Posts</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSection === "reviews"}
+            onClick={() => setActiveSection("reviews")}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${
+              activeSection === "reviews"
+                ? "bg-[#0F172A] text-white shadow-xs"
+                : "text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]"
+            }`}
+          >
+            <Star className="h-4 w-4" aria-hidden="true" />
+            <span>Customer Reviews &amp; Ratings</span>
           </button>
           <button
             type="button"
@@ -741,6 +757,10 @@ export function BlogAdminForm() {
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Lock Admin</span>
         </button>
+      </div>
+
+      <div className={activeSection === "reviews" ? "block" : "hidden"}>
+        <ReviewsAdminManager adminPassword={adminPassword.trim()} />
       </div>
 
       <div className={activeSection === "backlinks" ? "block" : "hidden"}>

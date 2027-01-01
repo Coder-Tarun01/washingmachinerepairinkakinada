@@ -3,6 +3,7 @@ import { CheckCircle2, Info, Phone, ShieldAlert } from "lucide-react";
 import { SITE_CONFIG, buildServiceBookingMessage, buildWhatsAppUrl } from "@/config/site";
 import { HOME_FAQS } from "@/data/kakinada";
 import { buildBreadcrumbSchema, buildFAQSchema, buildHomeServiceSchema } from "@/lib/schema";
+import { getPublishedReviewSummary } from "@/lib/reviews-server";
 import { JsonLd } from "@/components/JsonLd";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { HeroBookingCard } from "@/components/HeroBookingCard";
@@ -11,6 +12,7 @@ import { ServiceCardGrid } from "@/components/ServiceCardGrid";
 import { RateCardAndIssues } from "@/components/RateCardAndIssues";
 import { BrandStrip } from "@/components/BrandStrip";
 import { KakinadaCoverage } from "@/components/KakinadaCoverage";
+import { CustomerReviewsSection } from "@/components/CustomerReviewsSection";
 import { HelpfulGuides } from "@/components/HelpfulGuides";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
@@ -41,6 +43,7 @@ export default function HomePage() {
   const heroWhatsAppUrl = buildWhatsAppUrl(
     buildServiceBookingMessage("Washing Machine Checkup")
   );
+  const reviewSummary = getPublishedReviewSummary();
 
   return (
     <>
@@ -136,6 +139,7 @@ export default function HomePage() {
       <RateCardAndIssues />
       <BrandStrip />
       <KakinadaCoverage />
+      <CustomerReviewsSection summary={reviewSummary} />
       <HelpfulGuides />
       <FaqAccordion faqs={HOME_FAQS} />
     </>

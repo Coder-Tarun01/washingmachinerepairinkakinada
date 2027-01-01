@@ -33,8 +33,8 @@ export default function AdminBlogPage() {
             GitHub Blog Admin
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-slate-600 sm:text-base">
-            Create or edit Markdown blog posts, upload media, and manage footer backlinks committed
-            directly to the{" "}
+            Create or edit Markdown blog posts, upload media, manage customer reviews &amp; ratings,
+            and update footer backlinks committed directly to the{" "}
             <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-[#0F172A]">
               main
             </code>{" "}
